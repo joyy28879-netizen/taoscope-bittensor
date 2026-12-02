@@ -10,7 +10,7 @@ Copy-paste ready fields for the **2026 Bittensor Global Hackathon on HackQuest �
 ## Track
 `Track 2: Developer Tools & Infrastructure`
 
-## Short Tagline / Project Description (<= 300 characters — 226 chars)
+## Short Tagline / Project Description (<= 300 characters — 203 chars)
 Zero-dependency Bittensor Subtensor RPC Inspector, dTAO Dynamic Alpha AMM & 18/41/41 Emission Simulator, Yuma Consensus Weight Auditor, CLI & native MCP server connected live to Finney Mainnet & Testnet.
 
 ## GitHub Repository URL
