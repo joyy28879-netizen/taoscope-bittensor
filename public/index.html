@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaoScope Studio — Bittensor Subtensor RPC, dTAO & Yuma Consensus Workbench</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">τ</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>TaoScope Studio</h1>
+            <span class="badge badge-cyan">BITTENSOR DEVTOOLS</span>
+            <span class="badge badge-muted">ZERO-DEP NODE 22</span>
+          </div>
+          <p class="brand-sub">Live Finney Subtensor RPC Inspector · dTAO Dynamic Alpha AMM · Yuma Consensus Auditor · MCP Server</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="global-live-pill" class="live-pill">
+          <span class="dot"></span>
+          <span id="global-live-text">Connecting Finney...</span>
+        </div>
+        <button id="btn-refresh-all" class="btn btn-secondary" type="button">Refresh RPC</button>
+        <a class="btn btn-primary" href="/api/export.json" download="taoscope-diagnostics.json">Export JSON</a>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="TaoScope Workbench Tabs">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="rpc" id="tab-btn-rpc">
+        <span class="tab-idx">01</span>
+        Subtensor Live RPC &amp; Subnets
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="dtao" id="tab-btn-dtao">
+        <span class="tab-idx">02</span>
+        dTAO Pool &amp; Emission Simulator
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="yuma" id="tab-btn-yuma">
+        <span class="tab-idx">03</span>
+        Yuma Consensus Auditor &amp; MCP
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: SUBTENSOR LIVE RPC & SUBNETS -->
+      <section class="tab-panel active" id="panel-rpc" role="tabpanel">
+        <div class="grid-2">
+          <article class="card network-card" id="card-mainnet">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">SUBTENSOR PRODUCTION</div>
+                <h2>Finney Mainnet</h2>
+              </div>
+              <span class="status-pill" id="mainnet-source">LOADING</span>
+            </div>
+            <div class="metric-grid-4">
+              <div class="metric-box">
+                <span class="metric-label">Best Block</span>
+                <strong class="metric-val mono" id="mainnet-block">--</strong>
+                <span class="metric-sub mono" id="mainnet-block-hex">0x--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Runtime Spec</span>
+                <strong class="metric-val mono" id="mainnet-spec">--</strong>
+                <span class="metric-sub mono" id="mainnet-txver">tx v--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Peers / Sync</span>
+                <strong class="metric-val mono" id="mainnet-peers">--</strong>
+                <span class="metric-sub" id="mainnet-sync">--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">RPC Latency</span>
+                <strong class="metric-val mono" id="mainnet-latency">-- ms</strong>
+                <span class="metric-sub" id="mainnet-tempo">Tempo --/360</span>
+              </div>
+            </div>
+            <div class="hash-strip">
+              <div><span class="hash-key">Finalized</span> <code id="mainnet-finalized">--</code></div>
+              <div><span class="hash-key">State Root</span> <code id="mainnet-stateroot">--</code></div>
+            </div>
+            <div class="tempo-track">
+              <div class="tempo-fill" id="mainnet-tempo-bar" style="width: 0%"></div>
+            </div>
+          </article>
+
+          <article class="card network-card" id="card-testnet">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">SUBTENSOR STAGING</div>
+                <h2>Finney Testnet</h2>
+              </div>
+              <span class="status-pill" id="testnet-source">LOADING</span>
+            </div>
+            <div class="metric-grid-4">
+              <div class="metric-box">
+                <span class="metric-label">Best Block</span>
+                <strong class="metric-val mono" id="testnet-block">--</strong>
+                <span class="metric-sub mono" id="testnet-block-hex">0x--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Runtime Spec</span>
+                <strong class="metric-val mono" id="testnet-spec">--</strong>
+                <span class="metric-sub mono" id="testnet-txver">tx v--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Peers / Sync</span>
+                <strong class="metric-val mono" id="testnet-peers">--</strong>
+                <span class="metric-sub" id="testnet-sync">--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">RPC Latency</span>
+                <strong class="metric-val mono" id="testnet-latency">-- ms</strong>
+                <span class="metric-sub" id="testnet-tempo">Tempo --/360</span>
+              </div>
+            </div>
+            <div class="hash-strip">
+              <div><span class="hash-key">Finalized</span> <code id="testnet-finalized">--</code></div>
+              <div><span class="hash-key">State Root</span> <code id="testnet-stateroot">--</code></div>
+            </div>
+            <div class="tempo-track">
+              <div class="tempo-fill tempo-fill-amber" id="testnet-tempo-bar" style="width: 0%"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-rpc-bottom">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">10 FLAGSHIP SUBNETS</div>
+                <h3>dTAO Alpha Pool Directory</h3>
+              </div>
+              <span class="badge badge-muted">Click Simulate →</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="subnets-table">
+                <thead>
+                  <tr>
+                    <th>Subnet</th>
+                    <th>Category</th>
+                    <th class="num">Spot (TAO/α)</th>
+                    <th class="num">Pool TAO</th>
+                    <th class="num">Emission</th>
+                    <th class="num">EMA Lag</th>
+                    <th class="num">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="subnets-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">INTERACTIVE SUBSTRATE CLIENT</div>
+                <h3>JSON-RPC Explorer</h3>
+              </div>
+              <span class="mono small-muted" id="rpc-explorer-meta">Ready</span>
+            </div>
+            <div class="rpc-controls">
+              <select id="rpc-network-select" aria-label="RPC Network">
+                <option value="mainnet">Finney Mainnet</option>
+                <option value="testnet">Finney Testnet</option>
+              </select>
+              <select id="rpc-method-select" aria-label="RPC Method">
+                <option value="chain_getHeader">chain_getHeader</option>
+                <option value="system_health">system_health</option>
+                <option value="state_getRuntimeVersion">state_getRuntimeVersion</option>
+                <option value="chain_getFinalizedHead">chain_getFinalizedHead</option>
+                <option value="system_version">system_version</option>
+                <option value="system_chain">system_chain</option>
+              </select>
+              <button id="btn-run-rpc" class="btn btn-primary" type="button">Execute RPC</button>
+            </div>
+            <pre class="code-box code-tall" id="rpc-explorer-output">Loading chain_getHeader from Finney Mainnet...</pre>
+            <div class="curl-footer">
+              <code class="mono curl-preview" id="rpc-curl-preview">curl -sS -X POST https://entrypoint-finney.opentensor.ai:443 ...</code>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-rpc-curl" type="button">Copy cURL</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: dTAO POOL & EMISSION SIMULATOR -->
+      <section class="tab-panel" id="panel-dtao" role="tabpanel">
+        <div class="grid-dtao-top">
+          <article class="card dtao-controls-card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">CONSTANT-PRODUCT AMM (α_in · τ_in = k)</div>
+                <h2 id="dtao-subnet-heading">SN64 Chutes (α64)</h2>
+              </div>
+              <span class="badge badge-cyan" id="dtao-category-badge">Serverless AI Compute</span>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>Subnet</span>
+                <select id="dtao-netuid">
+                  <option value="64">SN64 — Chutes (α64)</option>
+                  <option value="4">SN4 — Targon (α4)</option>
+                  <option value="8">SN8 — Proprietary Trading (α8)</option>
+                  <option value="1">SN1 — Apex (α1)</option>
+                  <option value="9">SN9 — Pretrain (α9)</option>
+                  <option value="56">SN56 — Gradients (α56)</option>
+                  <option value="19">SN19 — Nineteen (α19)</option>
+                  <option value="13">SN13 — Data Universe (α13)</option>
+                  <option value="51">SN51 — Celium (α51)</option>
+                  <option value="34">SN34 — BitMind (α34)</option>
+                  <option value="99">Custom Subnet Simulator</option>
+                </select>
+              </label>
+
+              <div class="field">
+                <span>Direction</span>
+                <div class="segmented" id="dtao-direction-group">
+                  <button type="button" class="seg-btn active" data-dir="stake">Stake (TAO → α)</button>
+                  <button type="button" class="seg-btn" data-dir="unstake">Unstake (α → TAO)</button>
+                </div>
+              </div>
+
+              <label class="field">
+                <div class="label-row">
+                  <span>Trade Size (TAO Notional)</span>
+                  <strong class="mono accent-cyan" id="dtao-amount-label">250 TAO</strong>
+                </div>
+                <input type="range" id="dtao-amount-range" min="10" max="5000" step="10" value="250" />
+                <div class="quick-pills">
+                  <button type="button" class="pill-btn" data-tao="50">50 τ</button>
+                  <button type="button" class="pill-btn active" data-tao="250">250 τ</button>
+                  <button type="button" class="pill-btn" data-tao="1000">1,000 τ</button>
+                  <button type="button" class="pill-btn" data-tao="2500">2,500 τ</button>
+                  <button type="button" class="pill-btn" data-tao="5000">5,000 τ</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <div class="label-row">
+                  <span>Validator Take</span>
+                  <strong class="mono" id="dtao-take-label">9%</strong>
+                </div>
+                <input type="range" id="dtao-take-range" min="0" max="25" step="1" value="9" />
+              </label>
+            </div>
+
+            <div class="custom-reserves-row" id="custom-reserves-row" hidden>
+              <label class="field">
+                <span>Custom Pool tao_in</span>
+                <input type="number" id="dtao-custom-tao" value="25000" min="100" step="500" />
+              </label>
+              <label class="field">
+                <span>Custom Pool alpha_in</span>
+                <input type="number" id="dtao-custom-alpha" value="500000" min="1000" step="5000" />
+              </label>
+            </div>
+
+            <div class="kpi-strip-4">
+              <div class="kpi-tile">
+                <span class="metric-label" id="dtao-out-label">Alpha Received</span>
+                <strong class="kpi-big mono accent-green" id="dtao-out-val">--</strong>
+                <span class="metric-sub mono" id="dtao-in-sub">--</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="metric-label">Effective Price</span>
+                <strong class="kpi-big mono" id="dtao-eff-price">--</strong>
+                <span class="metric-sub mono" id="dtao-spot-sub">Spot: --</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="metric-label">Exact Slippage</span>
+                <strong class="kpi-big mono accent-amber" id="dtao-slippage">-- bps</strong>
+                <span class="metric-sub mono" id="dtao-impact-sub">Impact: -- bps</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="metric-label">1-Tempo EMA Lag</span>
+                <strong class="kpi-big mono accent-cyan" id="dtao-ema-lag">-- bps</strong>
+                <span class="metric-sub mono" id="dtao-ema-sub">Moving: --</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">10 TO 5,000 TAO EXECUTION DEPTH</div>
+                <h3>Slippage &amp; Effective Price Curve</h3>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><i class="swatch swatch-cyan"></i>Slippage (bps)</span>
+                <span class="legend-item"><i class="swatch swatch-amber"></i>Effective Price</span>
+              </div>
+            </div>
+            <div id="dtao-svg-wrap" class="svg-container"></div>
+          </article>
+        </div>
+
+        <div class="grid-dtao-bottom">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">BITTENSOR PROTOCOL EMISSION SPLIT</div>
+                <h3>18% Owner / 41% Validator / 41% Miner &amp; APY Sensitivity</h3>
+              </div>
+              <span class="mono small-muted" id="dtao-daily-total">7,200 α/day</span>
+            </div>
+            <div class="split-bar" aria-label="18 41 41 emission split">
+              <div class="split-seg split-owner" style="width: 18%">Owner 18%</div>
+              <div class="split-seg split-val" style="width: 41%">Validators 41%</div>
+              <div class="split-seg split-miner" style="width: 41%">Miners 41%</div>
+            </div>
+            <div class="split-stats-3" id="dtao-split-stats"></div>
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>APY Scenario</th>
+                  <th class="num">Val Take</th>
+                  <th class="num">Alpha APY</th>
+                  <th class="num">TAO-Denom ROI</th>
+                  <th class="num">Daily α</th>
+                </tr>
+              </thead>
+              <tbody id="dtao-apy-tbody"></tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">DEVELOPER SNIPPETS</div>
+                <h3>Copy-Ready Execution Commands</h3>
+              </div>
+              <div class="snippet-tabs">
+                <button type="button" class="pill-btn active" data-snippet="btcli">btcli</button>
+                <button type="button" class="pill-btn" data-snippet="pythonSdk">Python SDK</button>
+                <button type="button" class="pill-btn" data-snippet="curlRpc">cURL RPC</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-snippet">Copy</button>
+              </div>
+            </div>
+            <pre class="code-box code-snippet" id="dtao-snippet-box"></pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: YUMA CONSENSUS AUDITOR & MCP -->
+      <section class="tab-panel" id="panel-yuma" role="tabpanel">
+        <div class="yuma-toolbar card">
+          <div class="preset-group">
+            <span class="card-kicker">SUBNET SCENARIO</span>
+            <div class="preset-buttons">
+              <button type="button" class="preset-btn" data-preset="healthy">Healthy Competitive</button>
+              <button type="button" class="preset-btn active" data-preset="attack">Weight-Copying Attack</button>
+              <button type="button" class="preset-btn" data-preset="whale">Dominant Whale (58%)</button>
+            </div>
+          </div>
+
+          <div class="yuma-sliders">
+            <label class="inline-slider">
+              <span>Quorum κ: <strong class="mono accent-cyan" id="yuma-kappa-label">0.50</strong></span>
+              <input type="range" id="yuma-kappa-range" min="0.2" max="0.8" step="0.05" value="0.5" />
+            </label>
+            <label class="inline-slider">
+              <span>Bond EMA α: <strong class="mono" id="yuma-alpha-label">0.10</strong></span>
+              <input type="range" id="yuma-alpha-range" min="0.05" max="0.5" step="0.05" value="0.1" />
+            </label>
+          </div>
+
+          <div class="yuma-kpis">
+            <div class="mini-kpi">
+              <span>Health</span>
+              <strong class="mono" id="yuma-health">--/100</strong>
+            </div>
+            <div class="mini-kpi">
+              <span>Stake HHI</span>
+              <strong class="mono" id="yuma-hhi">--</strong>
+            </div>
+            <div class="mini-kpi">
+              <span>Clip Loss</span>
+              <strong class="mono" id="yuma-cliploss">--%</strong>
+            </div>
+            <div class="mini-kpi">
+              <span>Weight Copy</span>
+              <strong class="mono" id="yuma-copying">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-yuma-main">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">U16 QUANTIZED &amp; KAPPA-CLIPPED CONSENSUS</div>
+                <h3>Consensus Weight &amp; Clipping Heatmap</h3>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><i class="swatch swatch-cyan"></i>Accepted Weight</span>
+                <span class="legend-item"><i class="swatch swatch-red"></i>Clipped Above C_j</span>
+              </div>
+            </div>
+            <div id="yuma-svg-wrap" class="svg-container"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">AUDITOR FINDINGS</div>
+                <h3>Diagnostics &amp; Mitigations</h3>
+              </div>
+              <span class="mono small-muted" id="yuma-incentive-sum">Σ I_j = 1.0000</span>
+            </div>
+            <div id="yuma-diagnostics-list" class="diag-list"></div>
+          </article>
+        </div>
+
+        <div class="grid-yuma-bottom">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">LIVE MATRIX EDITOR (EDIT VALUES TO RE-AUDIT)</div>
+                <h3>Validator × Miner Raw Weights</h3>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-matrix">Reset Preset</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table matrix-table" id="yuma-matrix-table"></table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">NATIVE AI AGENT TOOL SERVER</div>
+                <h3>MCP JSON-RPC 2.0 Tester (<code>POST /api/mcp</code>)</h3>
+              </div>
+              <span class="badge badge-green">MCP 2024-11-05</span>
+            </div>
+            <div class="rpc-controls">
+              <select id="mcp-action-select" aria-label="MCP Action">
+                <option value="tools/list">tools/list — List 3 Bittensor Tools</option>
+                <option value="initialize">initialize — Server Capabilities</option>
+                <option value="call:audit_yuma_weights">tools/call → audit_yuma_weights</option>
+                <option value="call:simulate_dtao_stake">tools/call → simulate_dtao_stake (SN64)</option>
+                <option value="call:subtensor_rpc_status">tools/call → subtensor_rpc_status</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="btn-run-mcp">Send MCP Call</button>
+            </div>
+            <pre class="code-box code-mcp" id="mcp-output">Click "Send MCP Call" to test POST /api/mcp...</pre>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

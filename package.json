@@ -1,0 +1,32 @@
+{
+  "name": "taoscope-studio",
+  "version": "1.0.0",
+  "description": "Zero-dependency Bittensor Subtensor RPC Inspector, dTAO Dynamic Alpha Pool & Emission Simulator, Yuma Consensus Weight Auditor, and CLI/MCP Developer Workbench.",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "taoscope": "./bin/taoscope.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/taoscope.test.mjs",
+    "rpc": "node bin/taoscope.mjs rpc",
+    "dtao": "node bin/taoscope.mjs dtao --netuid 64 --tao 250",
+    "yuma": "node bin/taoscope.mjs yuma --preset attack"
+  },
+  "keywords": [
+    "bittensor",
+    "tao",
+    "dtao",
+    "subtensor",
+    "yuma-consensus",
+    "substrate",
+    "developer-tools",
+    "mcp",
+    "cli"
+  ],
+  "license": "MIT"
+}
